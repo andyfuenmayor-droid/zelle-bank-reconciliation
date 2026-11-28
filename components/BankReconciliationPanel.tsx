@@ -822,6 +822,9 @@ export default function BankReconciliationPanel(): React.JSX.Element {
   const [isPendingCapturesCollapsed, setIsPendingCapturesCollapsed] =
     useState<boolean>(false);
   const [copiedRefId, setCopiedRefId] = useState<string | null>(null);
+  const [lastLiveRefreshAt, setLastLiveRefreshAt] = useState<string | null>(
+    null
+  );
 
   const openAdminLiquidationDetail = async (
     liq: ClientLiquidationRecord
@@ -947,12 +950,15 @@ export default function BankReconciliationPanel(): React.JSX.Element {
   const currentBusinessUserId = currentBusinessUser?.id ?? '';
   const currentBusinessUserRol = currentBusinessUser?.rol ?? '';
 
-  const fetchAllData = useCallback(async () => {
+  const fetchAllData = useCallback(async (options?: { silent?: boolean }) => {
     if (!currentBusinessUserId || !activeNegocioId) {
       return;
     }
 
-    setIsLoading(true);
+    const isSilent = Boolean(options?.silent);
+    if (!isSilent) {
+      setIsLoading(true);
+    }
     try {
       const reqHeaders = buildScopeHeaders(false);
       const alertQueryParams = new URLSearchParams();
@@ -1025,6 +1031,13 @@ export default function BankReconciliationPanel(): React.JSX.Element {
           if (data.mode) {
             setDataSourceMode(data.mode);
           }
+          setLastLiveRefreshAt(
+            new Date().toLocaleTimeString('es-ES', {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            })
+          );
         }
       }
 
@@ -1087,7 +1100,9 @@ export default function BankReconciliationPanel(): React.JSX.Element {
     } catch {
       // Mantener estado actual si falla red
     } finally {
-      setIsLoading(false);
+      if (!isSilent) {
+        setIsLoading(false);
+      }
     }
   }, [activeNegocioId, buildScopeHeaders, currentBusinessUserId, showLiquidatedHistory, selectedCycleFilter, showDiscardedHistory]);
 
@@ -1133,6 +1148,13 @@ export default function BankReconciliationPanel(): React.JSX.Element {
           if (data.mode) {
             setDataSourceMode(data.mode);
           }
+          setLastLiveRefreshAt(
+            new Date().toLocaleTimeString('es-ES', {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            })
+          );
         }
       } catch {
         // Ignorar error de red al restaurar sesión
@@ -1317,6 +1339,40 @@ export default function BankReconciliationPanel(): React.JSX.Element {
     fetchAllData,
     fetchAiSettings,
   ]);
+
+  // Refresco silencioso en vivo cada 20s y al regresar a la pestaña para mostrar
+  // de inmediato los pagos que inserta el demonio IMAP (cada 60s en servidor) y el Portal
+  useEffect(() => {
+    if (!currentBusinessUserId || !activeNegocioId) {
+      return;
+    }
+
+    const triggerSilentRefresh = (): void => {
+      if (
+        typeof document !== 'undefined' &&
+        document.visibilityState !== 'visible'
+      ) {
+        return;
+      }
+      if (isSyncingImap) {
+        return;
+      }
+      void fetchAllData({ silent: true });
+    };
+
+    const intervalId = window.setInterval(triggerSilentRefresh, 20_000);
+    const handleVisibilityChange = (): void => {
+      if (document.visibilityState === 'visible') {
+        triggerSilentRefresh();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [currentBusinessUserId, activeNegocioId, isSyncingImap, fetchAllData]);
 
   // Métricas separadas para Bloque Zelle (USD) y Bloque Binance (USDT)
   // Prioriza el agregado exacto calculado en SQL sin truncamiento de LIMIT 250.
@@ -3369,6 +3425,13 @@ export default function BankReconciliationPanel(): React.JSX.Element {
                   {mailboxes.length > 0
                     ? `${mailboxes.length} IMAP`
                     : 'Sin IMAP'}
+                </span>
+                <span
+                  title="Demonio IMAP activo cada 60s en servidor · Vista en vivo actualizada automáticamente cada 20s"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-stone-200/90 bg-white px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-stone-600 dark:border-stone-800 dark:bg-[#1C1A18] dark:text-stone-400"
+                >
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-700 dark:bg-emerald-400" />
+                  Auto 1m{lastLiveRefreshAt ? ` · ${lastLiveRefreshAt}` : ''}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
                   <Briefcase className="h-3.5 w-3.5 text-stone-400 dark:text-stone-500" strokeWidth={1.5} />
