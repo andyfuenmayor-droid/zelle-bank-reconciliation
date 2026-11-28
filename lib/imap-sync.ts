@@ -91,6 +91,84 @@ function isOfficialAllowedSender(fromAddress: string): boolean {
   );
 }
 
+interface ExistingTxMatch {
+  id: string;
+  estado: string;
+  liquidado_at: string | null;
+  dedup_key: string;
+  referencia: string | null;
+}
+
+function normalizeRefForDedup(ref: string | null | undefined): string {
+  const cleaned = (ref ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (!cleaned || cleaned === 'SINREF') {
+    return '';
+  }
+  return cleaned;
+}
+
+/**
+ * Verifica en TODOS los ciclos (activo y liquidados) y TODOS los estados
+ * (CONCILIADO, DETECTADO, REVISION_MANUAL, DESCARTADO) si la transacción ya existe
+ * por external_unique_id, dedup_key o referencia normalizada (incluyendo confirmaciones
+ * manuales previas y sufijos BofA/Zelle de >= 8 caracteres).
+ */
+async function findExistingTransactionAcrossAllCycles(params: {
+  externalUniqueId: string;
+  dedupKey: string;
+  moneda: string;
+  tipoMovimiento: string;
+  montoBruto: number;
+  referencia: string | null;
+}): Promise<ExistingTxMatch | null> {
+  const refNorm = normalizeRefForDedup(params.referencia);
+
+  const res = await dbQuery<ExistingTxMatch>(
+    `
+    SELECT id, estado, liquidado_at::text AS liquidado_at, dedup_key, referencia
+    FROM financial_transactions_reconciliation
+    WHERE external_unique_id = $1
+       OR dedup_key = $2
+       OR (
+         $3 <> ''
+         AND moneda = $4
+         AND tipo_movimiento = $5
+         AND monto_bruto = $6
+         AND (
+           UPPER(REGEXP_REPLACE(COALESCE(referencia, ''), '[^A-Za-z0-9]', '', 'g')) = $3
+           OR (
+             estado = 'CONCILIADO'
+             AND LENGTH(UPPER(REGEXP_REPLACE(COALESCE(referencia, ''), '[^A-Za-z0-9]', '', 'g'))) >= 8
+             AND UPPER(REGEXP_REPLACE(COALESCE(referencia, ''), '[^A-Za-z0-9]', '', 'g')) <> 'SINREF'
+             AND (
+               $3 LIKE '%' || UPPER(REGEXP_REPLACE(COALESCE(referencia, ''), '[^A-Za-z0-9]', '', 'g'))
+               OR UPPER(REGEXP_REPLACE(COALESCE(referencia, ''), '[^A-Za-z0-9]', '', 'g')) LIKE '%' || $3
+             )
+           )
+         )
+       )
+    ORDER BY
+      CASE
+        WHEN estado = 'CONCILIADO' THEN 0
+        WHEN estado IN ('DETECTADO', 'REVISION_MANUAL') THEN 1
+        ELSE 2
+      END,
+      created_at ASC
+    LIMIT 1;
+    `,
+    [
+      params.externalUniqueId,
+      params.dedupKey,
+      refNorm,
+      params.moneda,
+      params.tipoMovimiento,
+      params.montoBruto,
+    ]
+  );
+
+  return res.rows[0] ?? null;
+}
+
 /**
  * Sincroniza un buzón IMAP individual (Citibank, TD Bank y Binance) desde `monitoringStartDate` contra PostgreSQL.
  */
@@ -130,16 +208,15 @@ async function syncSingleMailbox(
   let duplicates = 0;
   let skipped = 0;
 
-  // Cargar los IDs ya guardados desde la fecha de corte para evitar descargar correos repetidos
+  // Cargar todos los external_unique_id ya registrados (todos los estados y ciclos) para no re-descargar correos
   const existingIds = new Set<string>();
   try {
     const existingRes = await dbQuery<{ external_unique_id: string }>(
       `
       SELECT external_unique_id
       FROM financial_transactions_reconciliation
-      WHERE fecha_transaccion >= $1::timestamptz;
-      `,
-      [monitoringStartDate.toISOString()]
+      WHERE external_unique_id IS NOT NULL;
+      `
     );
     for (const row of existingRes.rows) {
       if (row.external_unique_id) {
@@ -315,6 +392,43 @@ async function syncSingleMailbox(
         ? extracted.dedup_key
         : buildDedupKey(extracted.plataforma, externalUniqueId, extracted.monto_bruto);
 
+      // Verificación explícita contra todos los ciclos y estados (CONCILIADO, DETECTADO, REVISION_MANUAL, DESCARTADO)
+      const existingMatch = await findExistingTransactionAcrossAllCycles({
+        externalUniqueId,
+        dedupKey,
+        moneda: extracted.moneda,
+        tipoMovimiento: extracted.tipo_movimiento,
+        montoBruto: extracted.monto_bruto,
+        referencia: referenciaFinal,
+      }).catch(() => null);
+
+      if (existingMatch) {
+        duplicates += 1;
+        existingIds.add(externalUniqueId);
+        uidsToMarkSeen.push(uid);
+
+        items.push({
+          channelSource: 'IMAP_EMAIL',
+          mailboxEmail: mailbox.email_address,
+          messageId: externalUniqueId,
+          dedupKey,
+          banco: extracted.plataforma,
+          moneda: extracted.moneda,
+          tipoMovimiento: extracted.tipo_movimiento,
+          montoBruto: extracted.monto_bruto,
+          remitenteODestinatario: extracted.remitente_o_destinatario,
+          referencia: referenciaFinal,
+          metodoExtraccion: extracted.origen_deteccion,
+          estadoFinal:
+            existingMatch.estado === 'CONCILIADO'
+              ? 'YA_CONCILIADO_OMITIDO'
+              : 'YA_DETECTADO_OMITIDO',
+          conciliadoAutomaticamente: false,
+          duplicadoIgnorado: true,
+        });
+        continue;
+      }
+
       const initialStatus =
         extracted.origen_deteccion === 'EMAIL_AI' ||
         !extracted.remitente_o_destinatario
@@ -468,6 +582,40 @@ async function persistBinanceTransactions(
     if (!Number.isNaN(txDate.getTime()) && txDate < monitoringStartDate) {
       continue;
     }
+
+    const existingMatch = await findExistingTransactionAcrossAllCycles({
+      externalUniqueId: tx.external_unique_id.slice(0, 180),
+      dedupKey: tx.dedup_key.slice(0, 180),
+      moneda: tx.moneda,
+      tipoMovimiento: tx.tipo_movimiento,
+      montoBruto: tx.monto_bruto,
+      referencia: tx.referencia,
+    }).catch(() => null);
+
+    if (existingMatch) {
+      duplicates += 1;
+      items.push({
+        channelSource: 'BINANCE_API',
+        mailboxEmail: 'Binance API Oficial',
+        messageId: tx.external_unique_id,
+        dedupKey: tx.dedup_key,
+        banco: tx.plataforma,
+        moneda: tx.moneda,
+        tipoMovimiento: tx.tipo_movimiento,
+        montoBruto: tx.monto_bruto,
+        remitenteODestinatario: tx.remitente_o_contraparte,
+        referencia: tx.referencia,
+        metodoExtraccion: 'BINANCE_API',
+        estadoFinal:
+          existingMatch.estado === 'CONCILIADO'
+            ? 'YA_CONCILIADO_OMITIDO'
+            : 'YA_DETECTADO_OMITIDO',
+        conciliadoAutomaticamente: false,
+        duplicadoIgnorado: true,
+      });
+      continue;
+    }
+
     const insertSql = `
       INSERT INTO financial_transactions_reconciliation (
         negocio_id,
