@@ -181,6 +181,11 @@ async function loadPostgresPortalSession(
           ON t.id = COALESCE(o.transaccion_conciliada_id, o.alerta_conciliada_id)
         WHERE o.cliente_id = $1::uuid
           AND o.liquidado_at IS NULL
+          AND o.estado NOT IN ('LIQUIDADO', 'RECHAZADO')
+          AND (
+            t.id IS NULL
+            OR (t.liquidado_at IS NULL AND t.estado <> 'DESCARTADO')
+          )
 
         UNION ALL
 

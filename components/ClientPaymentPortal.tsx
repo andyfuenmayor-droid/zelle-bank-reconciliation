@@ -36,6 +36,7 @@ import {
 } from '@/types/reconciliation';
 import { ReceiptAiScanResult } from '@/lib/receipt-scanner';
 import ThemeToggle from '@/components/ThemeToggle';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 
 const STORAGE_CLIENT_KEY = 'fintech_portal_client_id';
 
@@ -256,6 +257,9 @@ export default function ClientPaymentPortal(): React.JSX.Element {
 
   // Modal preview de captura en historial
   const [previewOrder, setPreviewOrder] = useState<PendingPaymentOrder | null>(null);
+  const [mobileSection, setMobileSection] = useState<
+    'REPORTAR' | 'HISTORIAL' | 'LIQUIDACIONES'
+  >('REPORTAR');
   const [showAllRecentCards, setShowAllRecentCards] = useState<boolean>(true);
   const [reportFilterStatus, setReportFilterStatus] = useState<
     'TODOS' | 'CONCILIADO' | 'DIRECTA' | 'PENDIENTE'
@@ -910,29 +914,33 @@ export default function ClientPaymentPortal(): React.JSX.Element {
     (wallet?.totalBrutoUsdt ?? 0) > 0;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-stone-900 dark:bg-[#121110] dark:text-stone-100">
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:py-8">
+    <div className="min-h-screen overflow-x-hidden bg-[#FAF9F6] text-stone-900 dark:bg-[#121110] dark:text-stone-100">
+      <div className="mx-auto max-w-5xl px-3.5 py-4 sm:px-6 sm:py-6 lg:py-8">
         {/* Cabecera Editorial del Portal */}
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-5 dark:border-stone-800">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-widest text-amber-700 dark:text-amber-500">
-              ConciliarCuenta · Portal de Clientes
+        <header className="mb-4 flex items-start justify-between gap-3 border-b border-stone-200 pb-3.5 sm:mb-6 sm:items-center sm:pb-5 dark:border-stone-800">
+          <div className="min-w-0">
+            <p className="text-[10px] font-medium uppercase tracking-widest text-amber-700 sm:text-[11px] dark:text-amber-500">
+              ConciliarCuenta · Portal
             </p>
-            <h1 className="mt-1 font-serif text-2xl font-medium tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
+            <h1 className="mt-0.5 font-serif text-xl font-medium tracking-tight text-stone-900 sm:mt-1 sm:text-3xl dark:text-stone-100">
               Libreta Digital de Pagos
             </h1>
-            <p className="mt-0.5 text-xs text-stone-500 sm:text-sm dark:text-stone-400">
+            <p
+              className={`mt-0.5 text-xs text-stone-500 sm:text-sm dark:text-stone-400 ${
+                client ? 'hidden sm:block' : 'block'
+              }`}
+            >
               Reporta tus comprobantes Zelle y Binance para conciliación automática y consulta tu saldo neto.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
             {client && (
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-700/25 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-100 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-950/70"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-700/25 bg-rose-50 px-2.5 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-100 sm:px-3 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-950/70"
               >
                 <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Salir
@@ -945,7 +953,7 @@ export default function ClientPaymentPortal(): React.JSX.Element {
             PASO 1: INICIO DE SESIÓN CON CORREO Y PIN ASIGNADO
            ===================================================================== */}
         {!client && (
-          <div className="mx-auto my-8 max-w-md rounded-xl border border-stone-200/90 bg-white p-6 shadow-sm sm:p-8 dark:border-stone-800 dark:bg-[#1C1A18]">
+          <div className="mx-auto my-4 max-w-md rounded-xl border border-stone-200/90 bg-white p-5 shadow-sm sm:my-8 sm:p-8 dark:border-stone-800 dark:bg-[#1C1A18]">
             <div className="mb-6 border-b border-stone-200 pb-4 dark:border-stone-800">
               <p className="text-[11px] font-medium uppercase tracking-widest text-amber-700 dark:text-amber-500">
                 Acceso Privado
@@ -1022,20 +1030,20 @@ export default function ClientPaymentPortal(): React.JSX.Element {
             PASO 2 Y 3: LIBRETA DIGITAL (BILLETERA) + FORMULARIO REPORTAR PAGO
            ===================================================================== */}
         {client && wallet && (
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Cabecera tipo Libreta Digital */}
             <section className="overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-sm dark:border-stone-800 dark:bg-[#1C1A18]">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 px-5 py-4 dark:border-stone-800">
-                <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                    Titular de Libreta · Ciclo #{liquidations.length + 1} Activo
+              <div className="flex items-center justify-between gap-2.5 border-b border-stone-200 px-4 py-3.5 sm:px-5 sm:py-4 dark:border-stone-800">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-stone-500 sm:text-[11px] dark:text-stone-400">
+                    Titular · Ciclo #{liquidations.length + 1} Activo
                   </p>
-                  <h2 className="mt-0.5 font-serif text-xl font-medium tracking-tight text-stone-900 sm:text-2xl dark:text-stone-100">
+                  <h2 className="mt-0.5 truncate font-serif text-lg font-medium tracking-tight text-stone-900 sm:text-2xl dark:text-stone-100">
                     {client.nombre_titular}
                   </h2>
-                  <p className="mt-0.5 font-mono text-xs tabular-nums text-stone-500 dark:text-stone-400">
+                  <p className="mt-0.5 font-mono text-[11px] tabular-nums text-stone-500 sm:text-xs dark:text-stone-400">
                     {hasUsdAccount && hasUsdtAccount
-                      ? `Comisión Zelle: ${client.porcentaje_comision_zelle}% · Comisión Binance: ${client.porcentaje_comision_binance}%`
+                      ? `Com. Zelle: ${client.porcentaje_comision_zelle}% · Binance: ${client.porcentaje_comision_binance}%`
                       : hasUsdtAccount
                         ? `Comisión Binance: ${client.porcentaje_comision_binance}%`
                         : `Comisión Zelle: ${client.porcentaje_comision_zelle}%`}
@@ -1045,13 +1053,15 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                   type="button"
                   onClick={() => void loadSessionById(client.id)}
                   disabled={isRefreshing}
-                  className="inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-[#FAF9F6] px-3.5 py-2 text-xs font-medium text-stone-700 transition hover:border-stone-300 hover:bg-stone-100 disabled:opacity-60 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-200 dark:hover:bg-stone-900"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-stone-200 bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-stone-700 transition hover:border-stone-300 hover:bg-stone-100 disabled:opacity-60 sm:px-3.5 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-200 dark:hover:bg-stone-900"
                 >
                   <RefreshCw
                     className={`h-3.5 w-3.5 text-stone-400 ${isRefreshing ? 'animate-spin' : ''}`}
                     strokeWidth={1.5}
                   />
-                  Actualizar Saldo
+                  <span>
+                    Actualizar<span className="hidden sm:inline"> Saldo</span>
+                  </span>
                 </button>
               </div>
 
@@ -1064,15 +1074,15 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                 }`}
               >
                 {hasUsdAccount && (
-                  <div className="p-5 sm:p-6">
+                  <div className="p-4 sm:p-6">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                      <span className="text-[10px] font-medium uppercase tracking-wider text-stone-500 sm:text-[11px] dark:text-stone-400">
                         Saldo Pendiente USD
                       </span>
                       <DollarSign className="h-4 w-4 text-stone-400 dark:text-stone-500" strokeWidth={1.5} />
                     </div>
                     <p
-                      className={`mt-2 font-serif text-3xl font-medium tracking-tight tabular-nums sm:text-4xl ${
+                      className={`mt-1.5 font-serif text-3xl font-medium tracking-tight tabular-nums sm:mt-2 sm:text-4xl ${
                         wallet.saldoNetoUsd < 0
                           ? 'text-rose-700 dark:text-rose-400'
                           : wallet.saldoNetoUsd > 0
@@ -1087,9 +1097,11 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                         Saldo en contra por adelanto de liquidación (se descontará de tus próximos pagos).
                       </p>
                     )}
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs tabular-nums text-stone-500 dark:text-stone-400">
-                      <span>
-                        Acreditado:{' '}
+                    <div className="mt-3 grid grid-cols-2 gap-2 border-t border-stone-200/70 pt-2.5 font-mono text-[11px] tabular-nums text-stone-500 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1 sm:border-t-0 sm:pt-0 sm:text-xs dark:border-stone-800/80 dark:text-stone-400">
+                      <div>
+                        <span className="block text-[10px] uppercase text-stone-400 sm:inline sm:normal-case">
+                          Acreditado{' '}
+                        </span>
                         <strong className="text-stone-900 dark:text-stone-100">
                           {formatAmount(
                             wallet.totalAcreditadoUsd ??
@@ -1097,30 +1109,39 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                             'USD'
                           )}
                         </strong>
-                      </span>
+                      </div>
                       {(wallet.totalLiquidadoUsd ?? 0) > 0 && (
-                        <span>
-                          Liquidado:{' '}
+                        <div>
+                          <span className="block text-[10px] uppercase text-stone-400 sm:inline sm:normal-case">
+                            Liquidado{' '}
+                          </span>
                           <strong className="text-rose-700 dark:text-rose-400">
                             -{formatAmount(wallet.totalLiquidadoUsd ?? 0, 'USD')}
                           </strong>
-                        </span>
+                        </div>
                       )}
-                      <span>Comisión: -{formatAmount(wallet.totalComisionUsd, 'USD')}</span>
+                      <div>
+                        <span className="block text-[10px] uppercase text-stone-400 sm:inline sm:normal-case">
+                          Comisión{' '}
+                        </span>
+                        <span className="text-stone-700 dark:text-stone-300">
+                          -{formatAmount(wallet.totalComisionUsd, 'USD')}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )}
 
                 {hasUsdtAccount && (
-                  <div className="p-5 sm:p-6">
+                  <div className="p-4 sm:p-6">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                      <span className="text-[10px] font-medium uppercase tracking-wider text-stone-500 sm:text-[11px] dark:text-stone-400">
                         Saldo Pendiente USDT
                       </span>
                       <Coins className="h-4 w-4 text-stone-400 dark:text-stone-500" strokeWidth={1.5} />
                     </div>
                     <p
-                      className={`mt-2 font-serif text-3xl font-medium tracking-tight tabular-nums sm:text-4xl ${
+                      className={`mt-1.5 font-serif text-3xl font-medium tracking-tight tabular-nums sm:mt-2 sm:text-4xl ${
                         wallet.saldoNetoUsdt < 0
                           ? 'text-rose-700 dark:text-rose-400'
                           : wallet.saldoNetoUsdt > 0
@@ -1130,9 +1151,11 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                     >
                       {formatAmount(wallet.saldoNetoUsdt, 'USDT')}
                     </p>
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs tabular-nums text-stone-500 dark:text-stone-400">
-                      <span>
-                        Acreditado:{' '}
+                    <div className="mt-3 grid grid-cols-2 gap-2 border-t border-stone-200/70 pt-2.5 font-mono text-[11px] tabular-nums text-stone-500 sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1 sm:border-t-0 sm:pt-0 sm:text-xs dark:border-stone-800/80 dark:text-stone-400">
+                      <div>
+                        <span className="block text-[10px] uppercase text-stone-400 sm:inline sm:normal-case">
+                          Acreditado{' '}
+                        </span>
                         <strong className="text-stone-900 dark:text-stone-100">
                           {formatAmount(
                             wallet.totalAcreditadoUsdt ??
@@ -1140,50 +1163,59 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                             'USDT'
                           )}
                         </strong>
-                      </span>
+                      </div>
                       {(wallet.totalLiquidadoUsdt ?? 0) > 0 && (
-                        <span>
-                          Liquidado:{' '}
+                        <div>
+                          <span className="block text-[10px] uppercase text-stone-400 sm:inline sm:normal-case">
+                            Liquidado{' '}
+                          </span>
                           <strong className="text-rose-700 dark:text-rose-400">
                             -{formatAmount(wallet.totalLiquidadoUsdt ?? 0, 'USDT')}
                           </strong>
-                        </span>
+                        </div>
                       )}
-                      <span>Comisión: -{formatAmount(wallet.totalComisionUsdt, 'USDT')}</span>
+                      <div>
+                        <span className="block text-[10px] uppercase text-stone-400 sm:inline sm:normal-case">
+                          Comisión{' '}
+                        </span>
+                        <span className="text-stone-700 dark:text-stone-300">
+                          -{formatAmount(wallet.totalComisionUsdt, 'USDT')}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )}
 
                 {/* Cuentas Asignadas para Enviar Pagos */}
                 <div
-                  className={`p-5 sm:p-6 ${
+                  className={`p-4 sm:p-6 ${
                     hasUsdAccount && hasUsdtAccount
                       ? 'border-t border-stone-200 sm:col-span-2 dark:border-stone-800'
                       : ''
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                      Cuentas Asignadas para Enviar ({assignedAccounts.length})
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-stone-500 sm:text-[11px] dark:text-stone-400">
+                      Cuentas Asignadas ({assignedAccounts.length})
                     </span>
                     <Building2 className="h-4 w-4 text-stone-400 dark:text-stone-500" strokeWidth={1.5} />
                   </div>
 
                   {assignedAccounts.length === 0 ? (
-                    <p className="mt-3 text-xs text-amber-700 dark:text-amber-400">
+                    <p className="mt-2.5 text-xs text-amber-700 dark:text-amber-400">
                       Aún no tienes cuentas receptoras asignadas. Solicita al administrador que asigne una cuenta en el Panel Principal.
                     </p>
                   ) : (
-                    <div className="mt-3 space-y-2">
+                    <div className="mt-2.5 space-y-2">
                       {assignedAccounts.map((acc) => {
                         const meta = PLATFORM_DISPLAY_META[acc.plataforma];
                         const isCopied = copiedAccountId === acc.id;
                         return (
                           <div
                             key={acc.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200/80 bg-[#FAF9F6] px-3.5 py-2.5 dark:border-stone-800 dark:bg-[#121110]"
+                            className="flex items-center justify-between gap-2.5 rounded-lg border border-stone-200/80 bg-[#FAF9F6] px-3 py-2.5 dark:border-stone-800 dark:bg-[#121110]"
                           >
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span
                                   className={`inline-flex rounded border px-1.5 py-0.5 text-[10px] font-medium ${meta.accentClass}`}
@@ -1194,17 +1226,14 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                                   {acc.moneda}
                                 </span>
                               </div>
-                              <div className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                                Enviar a:{' '}
-                                <span className="break-all font-mono font-semibold text-stone-900 dark:text-stone-100">
-                                  {acc.cuenta_receptora}
-                                </span>
+                              <div className="mt-1 break-all font-mono text-xs font-semibold text-stone-900 dark:text-stone-100">
+                                {acc.cuenta_receptora}
                               </div>
                             </div>
                             <button
                               type="button"
                               onClick={() => void handleCopyReceivingAccount(acc)}
-                              className="inline-flex items-center gap-1 rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-stone-700 transition hover:bg-stone-100 dark:border-stone-800 dark:bg-[#1C1A18] dark:text-stone-200"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-stone-700 transition hover:bg-stone-100 dark:border-stone-800 dark:bg-[#1C1A18] dark:text-stone-200"
                             >
                               {isCopied ? (
                                 <>
@@ -1226,6 +1255,53 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                 </div>
               </div>
             </section>
+
+            {/* Navegación Segmentada Exclusiva para Móvil / Tablet (< lg) */}
+            <nav
+              aria-label="Secciones del Portal"
+              className="grid grid-cols-3 gap-1 rounded-xl border border-stone-200/90 bg-white p-1 shadow-sm lg:hidden dark:border-stone-800 dark:bg-[#1C1A18]"
+            >
+              <button
+                type="button"
+                onClick={() => setMobileSection('REPORTAR')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition ${
+                  mobileSection === 'REPORTAR'
+                    ? 'bg-stone-900 text-stone-50 shadow-sm dark:bg-stone-100 dark:text-stone-950'
+                    : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+                }`}
+              >
+                <Send className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                <span>Reportar</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileSection('HISTORIAL')}
+                className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-medium transition ${
+                  mobileSection === 'HISTORIAL'
+                    ? 'bg-stone-900 text-stone-50 shadow-sm dark:bg-stone-100 dark:text-stone-950'
+                    : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+                }`}
+              >
+                <span>Historial</span>
+                <span className="font-mono text-[11px] tabular-nums opacity-80">
+                  ({orders.length})
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileSection('LIQUIDACIONES')}
+                className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-medium transition ${
+                  mobileSection === 'LIQUIDACIONES'
+                    ? 'bg-stone-900 text-stone-50 shadow-sm dark:bg-stone-100 dark:text-stone-950'
+                    : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+                }`}
+              >
+                <span>Cortes</span>
+                <span className="font-mono text-[11px] tabular-nums opacity-80">
+                  ({liquidations.length})
+                </span>
+              </button>
+            </nav>
 
             {/* Feedback inmediato del reporte */}
             {reportFeedback && (
@@ -1265,42 +1341,46 @@ export default function ClientPaymentPortal(): React.JSX.Element {
               </div>
             )}
 
-            {/* Grid Principal: Formulario Reportar Pago + Historial Reciente */}
+            {/* Grid Principal: Formulario Reportar Pago + Historial Reciente (en móvil controlado por pestañas para evitar duplicación) */}
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               {/* Formulario "Reportar Pago" */}
-              <section className="rounded-xl border border-stone-200/90 bg-white p-5 shadow-sm lg:col-span-7 dark:border-stone-800 dark:bg-[#1C1A18]">
-                <div className="mb-4 flex items-center justify-between border-b border-stone-200 pb-3 dark:border-stone-800">
+              <section
+                className={`rounded-xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-5 lg:col-span-7 dark:border-stone-800 dark:bg-[#1C1A18] ${
+                  mobileSection === 'REPORTAR' ? 'block' : 'hidden lg:block'
+                }`}
+              >
+                <div className="mb-4 flex items-center justify-between gap-2 border-b border-stone-200 pb-3 dark:border-stone-800">
                   <div className="flex items-center gap-2">
                     <Send className="h-4 w-4 text-stone-400 dark:text-stone-500" strokeWidth={1.5} />
                     <h3 className="font-serif text-lg font-medium tracking-tight text-stone-900 dark:text-stone-100">
                       Reportar Nuevo Pago
                     </h3>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-500/35 dark:bg-amber-950/40 dark:text-amber-400">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-700/25 bg-amber-50 px-2.5 py-0.5 text-[10px] font-medium text-amber-800 sm:text-[11px] dark:border-amber-500/35 dark:bg-amber-950/40 dark:text-amber-400">
                     Captura Obligatoria
                   </span>
                 </div>
 
                 <form
                   onSubmit={(e) => void handleSubmitPaymentReport(e)}
-                  className="space-y-5"
+                  className="space-y-4 sm:space-y-5"
                 >
                   {/* ===================================================================
                       PASO 1: ZONA DE CARGA IA OCR (PRIMERO)
                      =================================================================== */}
-                  <div className="rounded-xl border border-stone-200 bg-[#FAF9F6] p-4 dark:border-stone-800 dark:bg-[#121110]">
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+                  <div className="rounded-xl border border-stone-200 bg-[#FAF9F6] p-3.5 sm:p-4 dark:border-stone-800 dark:bg-[#121110]">
+                    <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-stone-900 font-mono text-xs font-semibold text-stone-50 dark:bg-stone-100 dark:text-stone-950">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-stone-900 font-mono text-[11px] font-semibold text-stone-50 sm:h-6 sm:w-6 sm:text-xs dark:bg-stone-100 dark:text-stone-950">
                           1
                         </span>
-                        <label className="text-xs font-semibold uppercase tracking-wider text-stone-800 dark:text-stone-200">
-                          Sube la Captura o Comprobante *
+                        <label className="text-[11px] font-semibold uppercase tracking-wider text-stone-800 sm:text-xs dark:text-stone-200">
+                          Sube tu Comprobante *
                         </label>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-stone-600 dark:border-stone-800 dark:bg-[#1C1A18] dark:text-stone-400">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-stone-200 bg-white px-2 py-0.5 text-[10px] font-medium text-stone-600 sm:px-2.5 sm:text-[11px] dark:border-stone-800 dark:bg-[#1C1A18] dark:text-stone-400">
                         <Sparkles className="h-3 w-3 text-amber-700 dark:text-amber-500" strokeWidth={1.5} />
-                        IA OCR Activa
+                        IA OCR
                       </span>
                     </div>
 
@@ -1426,20 +1506,25 @@ export default function ClientPaymentPortal(): React.JSX.Element {
 
                       {/* Estado 3: Sin imagen seleccionada aún */}
                       {!isScanningAi && !receiptBase64 && (
-                        <label className="flex cursor-pointer flex-col items-center justify-center p-6 text-center transition hover:bg-[#FAF9F6]/80 dark:hover:bg-stone-900/40">
-                          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-stone-200 bg-[#FAF9F6] text-stone-500 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-400">
+                        <label className="flex cursor-pointer flex-col items-center justify-center px-4 py-5 text-center transition hover:bg-[#FAF9F6]/80 sm:p-6 dark:hover:bg-stone-900/40">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 bg-[#FAF9F6] text-stone-500 sm:h-11 sm:w-11 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-400">
                             <UploadCloud className="h-5 w-5" strokeWidth={1.5} />
                           </div>
                           <span className="mt-2.5 text-xs font-semibold text-stone-900 dark:text-stone-100">
-                            Toca para subir o arrastra la captura de tu teléfono
+                            Toca para subir tu captura
+                            <span className="hidden sm:inline"> o arrástrala aquí</span>
                           </span>
                           <span className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
-                            PNG, JPG o WEBP · También puedes pegar directamente con{' '}
-                            <strong className="font-mono text-stone-700 dark:text-stone-300">Ctrl + V</strong>
+                            PNG, JPG o WEBP
+                            <span className="hidden sm:inline">
+                              {' '}· También puedes pegar con{' '}
+                              <strong className="font-mono text-stone-700 dark:text-stone-300">Ctrl + V</strong>
+                            </span>
+                            <span className="sm:hidden"> · Galería o cámara</span>
                           </span>
                           <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-stone-200 bg-[#FAF9F6] px-2.5 py-0.5 text-[10px] font-medium text-stone-600 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-400">
-                            <Sparkles className="h-3 w-3 text-amber-700 dark:text-amber-500" strokeWidth={1.5} />
-                            La IA leerá los datos y completará el formulario automáticamente
+                            <Sparkles className="h-3 w-3 shrink-0 text-amber-700 dark:text-amber-500" strokeWidth={1.5} />
+                            Autocompletado automático con IA
                           </span>
                           <input
                             type="file"
@@ -1491,80 +1576,72 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                           No tienes cuentas receptoras asignadas todavía. Solicita al administrador que te asigne la cuenta destino y su moneda desde el Panel Principal.
                         </div>
                       ) : (
-                        <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                           {assignedAccounts.map((acc) => {
                             const meta = PLATFORM_DISPLAY_META[acc.plataforma];
                             const isSelected =
                               (selectedAccount?.id ?? '') === acc.id;
+                            const isCopied = copiedAccountId === acc.id;
                             return (
-                              <button
+                              <div
                                 key={acc.id}
-                                type="button"
+                                role="button"
+                                tabIndex={0}
                                 onClick={() => applySelectedAccount(acc)}
-                                className={`rounded-xl border p-3 text-left transition ${
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    applySelectedAccount(acc);
+                                  }
+                                }}
+                                className={`cursor-pointer rounded-xl border p-3 text-left transition ${
                                   isSelected
                                     ? 'border-amber-700 bg-amber-50/50 ring-1 ring-amber-700/40 dark:border-amber-500 dark:bg-amber-950/25 dark:ring-amber-500/40'
                                     : 'border-stone-200 bg-[#FAF9F6] text-stone-700 hover:border-stone-300 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-300'
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                                  <span className="truncate text-xs font-semibold text-stone-900 dark:text-stone-100">
                                     {acc.alias || meta.label}
                                   </span>
-                                  <span className="rounded bg-stone-200/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">
-                                    {acc.moneda}
-                                  </span>
+                                  <div className="flex shrink-0 items-center gap-1.5">
+                                    <span className="rounded bg-stone-200/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                                      {acc.moneda}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        void handleCopyReceivingAccount(acc);
+                                      }}
+                                      className="inline-flex items-center gap-1 rounded border border-stone-200 bg-white px-2 py-0.5 text-[10px] font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-[#1C1A18] dark:text-stone-200"
+                                      title="Copiar cuenta receptora"
+                                    >
+                                      {isCopied ? (
+                                        <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" strokeWidth={1.5} />
+                                      ) : (
+                                        <Copy className="h-3 w-3 text-stone-400" strokeWidth={1.5} />
+                                      )}
+                                      {isCopied ? 'Copiada' : 'Copiar'}
+                                    </button>
+                                  </div>
                                 </div>
-                                <div className="mt-1.5 text-[10px] uppercase tracking-wider text-stone-400">
-                                  Enviar a
-                                </div>
-                                <div className="mt-0.5 break-all font-mono text-xs font-medium text-stone-800 dark:text-stone-200">
+                                <div className="mt-1 break-all font-mono text-xs font-medium text-stone-800 dark:text-stone-200">
                                   {acc.cuenta_receptora}
                                 </div>
-                              </button>
+                              </div>
                             );
                           })}
                         </div>
                       )}
-
-                      {selectedAccount && (
-                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 bg-[#FAF9F6] px-3 py-2 text-xs text-stone-600 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-300">
-                          <span>
-                            Destino:{' '}
-                            <strong className="font-mono text-stone-900 dark:text-stone-100">
-                              {selectedAccount.cuenta_receptora}
-                            </strong>{' '}
-                            · <strong className="font-mono">{selectedAccount.moneda}</strong>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void handleCopyReceivingAccount(selectedAccount)
-                            }
-                            className="inline-flex items-center gap-1 rounded border border-stone-200 bg-white px-2 py-0.5 text-[11px] font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-800 dark:bg-[#1C1A18] dark:text-stone-200"
-                          >
-                            {copiedAccountId === selectedAccount.id ? (
-                              <>
-                                <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" strokeWidth={1.5} />
-                                Copiada
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="h-3 w-3 text-stone-400" strokeWidth={1.5} />
-                                Copiar cuenta
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      )}
                     </div>
 
-                    {/* Monto, Moneda y Fecha */}
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                      <div className="sm:col-span-5">
+                    {/* Monto, Moneda (misma fila en móvil) y Fecha (fix iOS Safari overflow) */}
+                    <div className="grid grid-cols-12 gap-2.5 sm:gap-3">
+                      <div className="col-span-8 min-w-0 sm:col-span-5">
                         <div className="flex items-center justify-between">
                           <label className="block text-[11px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                            Monto Exacto ({moneda}) *
+                            Monto ({moneda}) *
                           </label>
                           {aiDetectedFields.monto && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
@@ -1581,14 +1658,14 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                           value={monto}
                           onChange={(e) => setMonto(e.target.value)}
                           placeholder="0.00"
-                          className={`mt-1.5 w-full rounded-lg border bg-[#FAF9F6] px-3.5 py-2.5 font-mono text-base font-semibold tabular-nums text-stone-900 transition focus:outline-none dark:bg-[#121110] dark:text-stone-100 ${
+                          className={`mt-1.5 block w-full min-w-0 rounded-lg border bg-[#FAF9F6] px-3 py-2.5 font-mono text-base font-semibold tabular-nums text-stone-900 transition focus:outline-none dark:bg-[#121110] dark:text-stone-100 ${
                             aiDetectedFields.monto
                               ? 'border-emerald-700/50 focus:border-emerald-700 dark:border-emerald-500/60'
                               : 'border-stone-200 focus:border-amber-700 dark:border-stone-800 dark:focus:border-amber-500'
                           }`}
                         />
                       </div>
-                      <div className="sm:col-span-3">
+                      <div className="col-span-4 min-w-0 sm:col-span-3">
                         <label className="block text-[11px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
                           Moneda
                         </label>
@@ -1596,14 +1673,14 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                           value={moneda}
                           disabled={Boolean(selectedAccount)}
                           onChange={(e) => setMoneda(e.target.value as CurrencyType)}
-                          className="mt-1.5 w-full rounded-lg border border-stone-200 bg-[#FAF9F6] px-3 py-2.5 font-mono text-sm text-stone-900 focus:border-amber-700 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-100"
+                          className="mt-1.5 block w-full min-w-0 rounded-lg border border-stone-200 bg-[#FAF9F6] px-2.5 py-2.5 font-mono text-sm text-stone-900 focus:border-amber-700 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-100"
                         >
                           <option value="USD">USD</option>
                           <option value="USDT">USDT</option>
                           <option value="VES">VES</option>
                         </select>
                       </div>
-                      <div className="sm:col-span-4">
+                      <div className="col-span-12 min-w-0 overflow-hidden sm:col-span-4">
                         <div className="flex items-center justify-between">
                           <label className="block text-[11px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
                             Fecha Transferencia *
@@ -1620,7 +1697,7 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                           required
                           value={fechaTransferencia}
                           onChange={(e) => setFechaTransferencia(e.target.value)}
-                          className={`mt-1.5 w-full rounded-lg border bg-[#FAF9F6] px-3 py-2.5 font-mono text-sm text-stone-900 transition focus:outline-none dark:bg-[#121110] dark:text-stone-100 ${
+                          className={`mt-1.5 box-border block w-full min-w-0 max-w-full appearance-none rounded-lg border bg-[#FAF9F6] px-3 py-2.5 text-left font-mono text-sm text-stone-900 transition focus:outline-none dark:bg-[#121110] dark:text-stone-100 ${
                             aiDetectedFields.fecha
                               ? 'border-emerald-700/50 focus:border-emerald-700 dark:border-emerald-500/60'
                               : 'border-stone-200 focus:border-amber-700 dark:border-stone-800 dark:focus:border-amber-500'
@@ -1769,12 +1846,12 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                     )}
 
                     {!receiptBase64 && (
-                      <div className="flex items-center gap-2.5 rounded-lg border border-amber-700/25 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/35 dark:bg-amber-950/35 dark:text-amber-300">
-                        <UploadCloud className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" strokeWidth={1.5} />
+                      <p className="flex items-center gap-2 rounded-lg border border-amber-700/20 bg-amber-50/80 px-3 py-2 text-[11px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-300">
+                        <UploadCloud className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" strokeWidth={1.5} />
                         <span>
-                          <strong>Captura obligatoria:</strong> Sube, arrastra o pega la imagen de tu comprobante en el <strong>Paso 1</strong> para enviar el reporte.
+                          Sube la captura del comprobante en el <strong>Paso 1</strong> para habilitar el envío.
                         </span>
-                      </div>
+                      </p>
                     )}
 
                     {/* Botón de Confirmación y Envío */}
@@ -1809,8 +1886,8 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                 </form>
               </section>
 
-              {/* Historial Reciente del Cliente */}
-              <section className="rounded-xl border border-stone-200/90 bg-white p-5 shadow-sm lg:col-span-5 dark:border-stone-800 dark:bg-[#1C1A18]">
+              {/* Historial Reciente del Cliente (solo escritorio lg+; en móvil se unifica en la pestaña Historial sin duplicar) */}
+              <section className="hidden rounded-xl border border-stone-200/90 bg-white p-5 shadow-sm lg:col-span-5 lg:block dark:border-stone-800 dark:bg-[#1C1A18]">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3 dark:border-stone-800">
                   <div className="flex items-center gap-2">
                     <Building2 className="h-4 w-4 text-stone-400 dark:text-stone-500" strokeWidth={1.5} />
@@ -2133,17 +2210,64 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                 }
               };
 
+              const handleShareWhatsAppSummary = (): void => {
+                const lines: string[] = [
+                  `*RESUMEN DE PAGOS — ${client.nombre_titular.toUpperCase()}*`,
+                  `${activeCycleLabel} · ${filteredReportOrders.length} mov. (${filteredConciliadosCount} conciliados)`,
+                  `*Bruto:* $${sumBruto.toFixed(2)} USD${
+                    sumComision > 0
+                      ? ` | *Com.:* -$${sumComision.toFixed(2)} | *Neto:* $${sumNeto.toFixed(2)} USD`
+                      : ` | *Neto:* $${sumNeto.toFixed(2)} USD`
+                  }`,
+                  ...(!isViewingArchivedCycle
+                    ? [
+                        `*Saldo Pendiente:* ${formatAmount(walletSaldoPendienteUsd, 'USD')}`,
+                      ]
+                    : []),
+                  `--------------------------------`,
+                ];
+                filteredReportOrders.forEach((o, i) => {
+                  const isConc = isSettledOrder(o);
+                  const b = Number(o.tx_monto_bruto ?? o.monto_esperado);
+                  const f = Number(o.tx_porcentaje_comision ?? feeDefault);
+                  const c = Number(
+                    o.tx_monto_comision ?? Math.round(((b * f) / 100) * 100) / 100
+                  );
+                  const n = Number(
+                    o.tx_monto_neto ?? Math.round((b - c) * 100) / 100
+                  );
+                  const dateLabel = formatDateTime(o.tx_fecha_correo ?? o.created_at);
+                  const refLabel = o.referencia_reportada || o.tx_referencia_correo || 'SIN-REF';
+                  const amountText = isConc
+                    ? c > 0
+                      ? `$${b.toFixed(2)} → *$${n.toFixed(2)}*`
+                      : `*$${n.toFixed(2)}*`
+                    : `$${b.toFixed(2)} (PENDIENTE)`;
+                  lines.push(
+                    `${i + 1}. ${dateLabel} · ${o.remitente_reportado || 'Sin remitente'} · Ref: ${refLabel} · ${amountText}`
+                  );
+                });
+                lines.push(`--------------------------------`);
+                lines.push(`*Total Neto:* $${sumNeto.toFixed(2)} USD`);
+                const url = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+                window.open(url, '_blank', 'noopener,noreferrer');
+              };
+
               return (
-                <section className="mt-6 rounded-xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-[#1C1A18]">
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4 dark:border-stone-800">
+                <section
+                  className={`rounded-xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-5 lg:mt-6 dark:border-stone-800 dark:bg-[#1C1A18] ${
+                    mobileSection === 'HISTORIAL' ? 'block' : 'hidden lg:block'
+                  }`}
+                >
+                  <div className="mb-4 flex flex-col gap-3 border-b border-stone-200 pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pb-4 dark:border-stone-800">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 text-stone-400 dark:text-stone-500" strokeWidth={1.5} />
                         <h3 className="font-serif text-lg font-medium tracking-tight text-stone-900 dark:text-stone-100">
-                          Historial Unificado de Pagos ({reportSourceOrders.length})
+                          Historial de Pagos ({reportSourceOrders.length})
                         </h3>
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-medium sm:px-2.5 sm:text-[11px] ${
                             isViewingArchivedCycle
                               ? 'border-amber-700/25 bg-amber-50 text-amber-800 dark:border-amber-500/35 dark:bg-amber-950/40 dark:text-amber-400'
                               : 'border-emerald-700/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-400'
@@ -2152,12 +2276,12 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                           {activeCycleLabel}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                      <p className="mt-0.5 hidden text-xs text-stone-500 sm:block dark:text-stone-400">
                         Comprobantes reportados en el portal y conciliaciones directas acreditadas por administración.
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                       {liquidations.length > 0 && (() => {
                         const activeCycleNeto = Math.round(
                           orders.reduce((acc, o) => {
@@ -2177,8 +2301,8 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                         ) / 100;
 
                         return (
-                          <div className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-[#FAF9F6] px-3 py-1.5 dark:border-stone-800 dark:bg-[#121110]">
-                            <span className="text-[11px] font-medium uppercase tracking-wider text-amber-700 dark:text-amber-500">
+                          <div className="flex w-full items-center gap-1.5 rounded-lg border border-stone-200 bg-[#FAF9F6] px-3 py-2 sm:inline-flex sm:w-auto sm:py-1.5 dark:border-stone-800 dark:bg-[#121110]">
+                            <span className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-amber-700 dark:text-amber-500">
                               Ciclo:
                             </span>
                             <select
@@ -2186,7 +2310,7 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                               onChange={(e) =>
                                 void handleSelectReportCycle(e.target.value)
                               }
-                              className="max-w-[230px] bg-transparent text-xs font-medium text-stone-900 focus:outline-none cursor-pointer dark:text-stone-100"
+                              className="min-w-0 flex-1 bg-transparent text-xs font-medium text-stone-900 focus:outline-none cursor-pointer sm:max-w-[230px] dark:text-stone-100"
                             >
                               <option value="ACTIVO">
                                 Ciclo #{liquidations.length + 1} (Activo · {orders.length} reg. · Neto ${activeCycleNeto.toFixed(2)})
@@ -2215,23 +2339,36 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                         );
                       })()}
 
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyShortSummary()}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-[#FAF9F6] px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-200 dark:hover:bg-stone-900"
-                      >
-                        {copiedSummaryReport ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={1.5} />
-                            Resumen Copiado
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5 text-stone-400" strokeWidth={1.5} />
-                            Copiar Resumen ({filteredReportOrders.length})
-                          </>
-                        )}
-                      </button>
+                      <div className="flex w-full items-center gap-2 sm:w-auto">
+                        <button
+                          type="button"
+                          onClick={handleShareWhatsAppSummary}
+                          disabled={filteredReportOrders.length === 0}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-emerald-700/30 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 transition hover:bg-emerald-700 hover:text-white disabled:opacity-50 sm:flex-initial sm:py-1.5 dark:border-emerald-500/35 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white"
+                          title="Enviar reporte resumido por WhatsApp"
+                        >
+                          <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+                          WhatsApp
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyShortSummary()}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-stone-200 bg-[#FAF9F6] px-3 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-100 sm:flex-initial sm:py-1.5 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-200 dark:hover:bg-stone-900"
+                        >
+                          {copiedSummaryReport ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={1.5} />
+                              Copiado
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3.5 w-3.5 text-stone-400" strokeWidth={1.5} />
+                              Copiar ({filteredReportOrders.length})
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -2330,60 +2467,60 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                   )}
 
                   {/* Tarjetas de Totales Rápidos del Reporte */}
-                  <div className="mb-4 grid grid-cols-2 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-[#FAF9F6] sm:grid-cols-4 sm:divide-x sm:divide-y-0 dark:divide-stone-800 dark:border-stone-800 dark:bg-[#121110]">
-                    <div className="p-3">
+                  <div className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-stone-200 bg-stone-200 sm:grid-cols-4 dark:border-stone-800 dark:bg-stone-800">
+                    <div className="bg-[#FAF9F6] p-3 dark:bg-[#121110]">
                       <span className="text-[10px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
                         Total Pagos
                       </span>
-                      <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-stone-900 dark:text-stone-100">
+                      <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-stone-900 sm:mt-1 sm:text-lg dark:text-stone-100">
                         {reportSourceOrders.length}
                       </p>
-                      <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                      <span className="text-[10px] text-stone-500 sm:text-[11px] dark:text-stone-400">
                         {directAdminCount > 0
-                          ? `${capturasConciliadasCount} capturas + ${directAdminCount} directos`
+                          ? `${capturasConciliadasCount} cap. + ${directAdminCount} dir.`
                           : `${conciliadosTotalCount} conc. · ${pendientesTotalCount} pend.`}
                       </span>
                     </div>
 
-                    <div className="p-3">
+                    <div className="bg-[#FAF9F6] p-3 dark:bg-[#121110]">
                       <span className="text-[10px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
                         Bruto Conciliado
                       </span>
-                      <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-stone-900 dark:text-stone-100">
-                        ${sumBruto.toFixed(2)} USD
+                      <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-stone-900 sm:mt-1 sm:text-lg dark:text-stone-100">
+                        ${sumBruto.toFixed(2)}
                       </p>
-                      <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                      <span className="text-[10px] text-stone-500 sm:text-[11px] dark:text-stone-400">
                         Verificados ({filteredConciliadosCount})
                       </span>
                     </div>
 
-                    <div className="p-3">
+                    <div className="bg-[#FAF9F6] p-3 dark:bg-[#121110]">
                       <span className="text-[10px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
                         Comisión ({feeDefault}%)
                       </span>
-                      <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-stone-900 dark:text-stone-100">
-                        -${sumComision.toFixed(2)} USD
+                      <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-stone-900 sm:mt-1 sm:text-lg dark:text-stone-100">
+                        -${sumComision.toFixed(2)}
                       </p>
-                      <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                      <span className="text-[10px] text-stone-500 sm:text-[11px] dark:text-stone-400">
                         Descuento aplicado
                       </span>
                     </div>
 
-                    <div className="p-3">
+                    <div className="bg-[#FAF9F6] p-3 dark:bg-[#121110]">
                       <span className="text-[10px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
                         Neto Acreditado
                       </span>
-                      <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
-                        +${sumNeto.toFixed(2)} USD
+                      <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-emerald-700 sm:mt-1 sm:text-lg dark:text-emerald-400">
+                        +${sumNeto.toFixed(2)}
                       </p>
-                      <span className="text-[11px] text-stone-500 dark:text-stone-400">
-                        Saldo líquido del ciclo
+                      <span className="text-[10px] text-stone-500 sm:text-[11px] dark:text-stone-400">
+                        Saldo líquido ciclo
                       </span>
                     </div>
                   </div>
 
                   {/* Controles de Filtro y Búsqueda */}
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="mb-4 flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between">
                     <div className="flex flex-wrap gap-1.5">
                       <button
                         type="button"
@@ -2437,12 +2574,12 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                       type="text"
                       value={reportSearchQuery}
                       onChange={(e) => setReportSearchQuery(e.target.value)}
-                      placeholder="Filtrar por nombre, referencia u orden..."
-                      className="w-full max-w-xs rounded-lg border border-stone-200 bg-[#FAF9F6] px-3 py-1.5 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-700 focus:outline-none dark:border-stone-800 dark:bg-[#121110] dark:text-stone-100 dark:placeholder-stone-500"
+                      placeholder="Buscar por nombre, referencia u orden..."
+                      className="w-full rounded-lg border border-stone-200 bg-[#FAF9F6] px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:border-amber-700 focus:outline-none md:max-w-xs md:py-1.5 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-100 dark:placeholder-stone-500"
                     />
                   </div>
 
-                  {/* Vista Móvil 100% Sin Scroll Horizontal (< md) */}
+                  {/* Vista Móvil Ordenada y Compacta (< md) */}
                   <div className="space-y-2.5 md:hidden">
                     {filteredReportOrders.length === 0 ? (
                       <div className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-6 text-center text-xs text-stone-500 dark:border-stone-800 dark:bg-[#121110] dark:text-stone-400">
@@ -2464,14 +2601,26 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                         return (
                           <div
                             key={o.id}
-                            className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-3.5 text-xs dark:border-stone-800 dark:bg-[#121110]"
+                            className="rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 text-xs dark:border-stone-800 dark:bg-[#121110]"
                           >
+                            {/* Fila 1: Remitente + Monto Neto */}
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="font-mono text-[10px] text-stone-400">#{idx + 1}</span>
-                                  <span className="font-mono font-semibold text-stone-900 dark:text-stone-100">
-                                    {o.codigo_orden}
+                                <p className="truncate text-sm font-medium text-stone-900 dark:text-stone-100">
+                                  {o.remitente_reportado || 'Sin remitente'}
+                                </p>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                                  <span
+                                    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+                                      isConc
+                                        ? 'border-emerald-700/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-400'
+                                        : 'border-amber-700/25 bg-amber-50 text-amber-800 dark:border-amber-500/35 dark:bg-amber-950/40 dark:text-amber-400'
+                                    }`}
+                                  >
+                                    {isConc ? 'Conciliado' : 'Pendiente'}
+                                  </span>
+                                  <span className="rounded border border-stone-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-stone-600 dark:border-stone-800 dark:bg-[#1C1A18] dark:text-stone-400">
+                                    {o.plataforma_esperada}
                                   </span>
                                   {isDirect && (
                                     <span className="rounded border border-stone-300 bg-stone-100 px-1.5 py-0.5 text-[9px] font-medium uppercase text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300">
@@ -2479,31 +2628,39 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                                     </span>
                                   )}
                                 </div>
-                                <p className="mt-1 font-medium text-stone-900 dark:text-stone-100">
-                                  {o.remitente_reportado}
-                                </p>
-                                <p className="font-mono text-[11px] text-stone-500 dark:text-stone-400">
-                                  Ref: {o.referencia_reportada || 'SIN-REF'} · {formatDateTime(o.tx_fecha_correo ?? o.created_at)}
-                                </p>
                               </div>
-                              <div className="shrink-0 text-right">
-                                <p className="font-mono text-sm font-semibold tabular-nums text-stone-900 dark:text-stone-100">
-                                  {isConc ? `+$${n.toFixed(2)}` : `$${b.toFixed(2)}`}
-                                </p>
-                                <span
-                                  className={`mt-1 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+                              <div className="shrink-0 text-right font-mono tabular-nums">
+                                <p
+                                  className={`text-sm font-semibold ${
                                     isConc
-                                      ? 'border-emerald-700/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-400'
-                                      : 'border-amber-700/25 bg-amber-50 text-amber-800 dark:border-amber-500/35 dark:bg-amber-950/40 dark:text-amber-400'
+                                      ? 'text-emerald-700 dark:text-emerald-400'
+                                      : 'text-stone-900 dark:text-stone-100'
                                   }`}
                                 >
-                                  {isConc ? 'Conciliado' : 'Pendiente'}
-                                </span>
+                                  {isConc ? `+$${n.toFixed(2)}` : `$${b.toFixed(2)}`}
+                                </p>
+                                <p className="mt-0.5 text-[10px] text-stone-500 dark:text-stone-400">
+                                  {formatDateTime(o.tx_fecha_correo ?? o.created_at)}
+                                </p>
                               </div>
                             </div>
-                            <div className="mt-2.5 flex items-center justify-between border-t border-stone-200/80 pt-2 dark:border-stone-800">
-                              <span className="font-mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-                                Bruto ${b.toFixed(2)} · Com {isConc ? `-$${c.toFixed(2)}` : '$0.00'}
+
+                            {/* Fila 2: Referencia y Desglose (solo muestra comisión si > 0) */}
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-1 font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                              <span className="truncate">
+                                Ref: <strong className="font-medium text-stone-700 dark:text-stone-300">{o.referencia_reportada || 'SIN-REF'}</strong>
+                              </span>
+                              {isConc && c > 0 && (
+                                <span className="tabular-nums text-[10px]">
+                                  Bruto ${b.toFixed(2)} · Com -${c.toFixed(2)}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Fila 3: Código de orden + Acción */}
+                            <div className="mt-2 flex items-center justify-between border-t border-stone-200/80 pt-2 dark:border-stone-800">
+                              <span className="font-mono text-[10px] text-stone-500 dark:text-stone-400">
+                                #{idx + 1} · {o.codigo_orden}
                               </span>
                               {o.has_capture || o.comprobante_base64 ? (
                                 <button
@@ -2526,10 +2683,10 @@ export default function ClientPaymentPortal(): React.JSX.Element {
                                     }
                                     setPreviewOrder({ ...o });
                                   }}
-                                  className="inline-flex items-center gap-1 rounded border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 dark:border-stone-800 dark:bg-[#1C1A18] dark:text-stone-200"
+                                  className="inline-flex items-center gap-1 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 transition hover:bg-stone-100 dark:border-stone-800 dark:bg-[#1C1A18] dark:text-stone-200"
                                 >
                                   <Eye className="h-3 w-3 text-stone-400" strokeWidth={1.5} />
-                                  Ver Comprobante
+                                  Comprobante
                                 </button>
                               ) : isDirect ? (
                                 <span className="text-[10px] text-stone-500">Asignado por Admin</span>
@@ -2737,7 +2894,11 @@ export default function ClientPaymentPortal(): React.JSX.Element {
             })()}
 
             {/* Historial de Liquidaciones Recibidas por el Cliente */}
-            <section className="mt-6 rounded-xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-[#1C1A18]">
+            <section
+              className={`rounded-xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-5 lg:mt-6 dark:border-stone-800 dark:bg-[#1C1A18] ${
+                mobileSection === 'LIQUIDACIONES' ? 'block' : 'hidden lg:block'
+              }`}
+            >
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3 dark:border-stone-800">
                 <div className="flex items-center gap-2">
                   <Coins className="h-4 w-4 text-stone-400 dark:text-stone-500" strokeWidth={1.5} />

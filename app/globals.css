@@ -25,6 +25,16 @@ html.dark body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Evita desbordamiento horizontal de <input type="date"> en iOS Safari */
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 /* Scrollbar sobrio adaptado al tema Papel / Grafito */
 ::-webkit-scrollbar {
   width: 8px;

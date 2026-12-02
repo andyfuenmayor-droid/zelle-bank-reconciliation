@@ -52,6 +52,7 @@ import {
 } from 'lucide-react';
 import LandingPageView from '@/components/LandingPageView';
 import ThemeToggle from '@/components/ThemeToggle';
+import WhatsAppIcon from '@/components/WhatsAppIcon';
 import {
   AlertStatus,
   AssignedReceivingAccount,
@@ -2959,6 +2960,93 @@ export default function BankReconciliationPanel(): React.JSX.Element {
     }
   }, []);
 
+  const handleShareVisibleWhatsApp = useCallback(() => {
+    if (filteredAlerts.length === 0) return;
+    const selectedClientObj =
+      selectedClientFilter !== 'TODOS' && selectedClientFilter !== 'SIN_ASIGNAR'
+        ? clients.find((c) => c.id === selectedClientFilter) ?? null
+        : null;
+    const selectedCycleLiq =
+      selectedCycleFilter !== 'ACTIVO' && selectedCycleFilter !== 'TODOS'
+        ? liquidations.find((l) => l.id === selectedCycleFilter) ?? null
+        : null;
+
+    const headerTarget = selectedClientObj
+      ? selectedClientObj.nombre_titular.toUpperCase()
+      : selectedClientFilter === 'SIN_ASIGNAR'
+        ? 'SIN ASIGNAR'
+        : 'TODOS LOS TITULARES';
+    const cycleLabel = selectedCycleLiq
+      ? selectedCycleLiq.numero_ciclo
+        ? `Ciclo #${selectedCycleLiq.numero_ciclo} (${selectedCycleLiq.codigo_liquidacion})`
+        : selectedCycleLiq.codigo_liquidacion
+      : selectedCycleFilter === 'TODOS'
+        ? 'Todos los Ciclos'
+        : 'Ciclo Actual (Activo)';
+
+    const lines: string[] = [
+      `*RESUMEN DE PAGOS — ${headerTarget}*`,
+      `${cycleLabel} · ${visibleTableTotals.totalRows} mov. (${visibleTableTotals.conciliadosCount} conciliados)`,
+      `*Bruto:* ${formatMoney(visibleTableTotals.brutoAllUsd, 'USD')}${
+        visibleTableTotals.comisionUsd > 0
+          ? ` | *Com.:* -${formatMoney(visibleTableTotals.comisionUsd, 'USD')} | *Neto:* ${formatMoney(visibleTableTotals.netoUsd, 'USD')}`
+          : ` | *Neto:* ${formatMoney(visibleTableTotals.netoUsd, 'USD')}`
+      }`,
+    ];
+
+    if (selectedClientObj) {
+      const saldoPend =
+        Math.round(
+          Number(
+            selectedClientObj.saldo_disponible_usd ??
+              selectedClientObj.total_neto_usd -
+                (selectedClientObj.total_liquidado_usd ?? 0)
+          ) * 100
+        ) / 100;
+      lines.push(`*Saldo Pendiente por Liquidar:* ${formatMoney(saldoPend, 'USD')}`);
+    }
+
+    lines.push(`--------------------------------`);
+
+    filteredAlerts.forEach((a, idx) => {
+      const dateStr = formatDateTime(a.fecha_transaccion);
+      const sender = a.remitente_o_contraparte || 'Sin remitente';
+      const refStr = a.referencia || 'SIN-REF';
+      const isConc = a.estado === 'CONCILIADO';
+      const amtStr = isConc
+        ? a.monto_comision > 0
+          ? `${formatMoney(a.monto_bruto, a.moneda)} → *${formatMoney(a.monto_neto, a.moneda)}*`
+          : `*${formatMoney(a.monto_neto, a.moneda)}*`
+        : `${formatMoney(a.monto_bruto, a.moneda)} (${a.estado})`;
+      const clientTag =
+        !selectedClientObj && a.cliente_asignado_nombre
+          ? ` [${a.cliente_asignado_nombre}]`
+          : '';
+      lines.push(
+        `${idx + 1}. ${dateStr} · ${sender}${clientTag} · Ref: ${refStr} · ${amtStr}`
+      );
+    });
+
+    lines.push(`--------------------------------`);
+    lines.push(
+      `*Total Neto en vista:* ${formatMoney(visibleTableTotals.netoUsd, 'USD')}${
+        visibleTableTotals.netoUsdt > 0
+          ? ` / ${formatMoney(visibleTableTotals.netoUsdt, 'USDT')}`
+          : ''
+      }`
+    );
+
+    const url = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }, [
+    filteredAlerts,
+    selectedClientFilter,
+    selectedCycleFilter,
+    clients,
+    liquidations,
+    visibleTableTotals,
+  ]);
+
   useEffect(() => {
     let cancelled = false;
     if (!isInspectorDrawerOpen || !selectedInspectorAlert) {
@@ -4837,9 +4925,21 @@ export default function BankReconciliationPanel(): React.JSX.Element {
                     </span>
                   )}
                 </div>
-                <span className="hidden text-[11px] text-stone-500 sm:inline dark:text-stone-400">
-                  Haz clic en cualquier fila para abrir el detalle completo
-                </span>
+                <div className="flex items-center gap-2.5">
+                  <span className="hidden text-[11px] text-stone-500 md:inline dark:text-stone-400">
+                    Haz clic en cualquier fila para abrir el detalle completo
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleShareVisibleWhatsApp}
+                    disabled={filteredAlerts.length === 0}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700/30 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800 transition hover:bg-emerald-700 hover:text-white disabled:opacity-45 cursor-pointer dark:border-emerald-500/35 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white"
+                    title="Enviar reporte resumido de los movimientos en vista por WhatsApp"
+                  >
+                    <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+                    WhatsApp
+                  </button>
+                </div>
               </div>
 
               {filteredAlerts.length === 0 ? (
